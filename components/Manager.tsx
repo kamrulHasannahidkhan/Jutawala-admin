@@ -61,7 +61,7 @@ export default function Manager({ type, fields }: { type: string; fields: string
                 {form[key] && <img src={form[key]} alt="" className="h-24 w-24 rounded object-cover" />}
               </label>
             ) : (
-              <input key={key} className="input" placeholder={key} value={form[key] ?? ""}
+              <input key={key} className="input" placeholder={key} required={type === "products" && (key === "title" || key === "price")} value={form[key] ?? ""}
                 onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
             )
           )}
