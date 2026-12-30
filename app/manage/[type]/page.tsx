@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Manager from "@/components/Manager";
 
 const config: Record<string, string[]> = {
-  products: ["title", "price", "oldPrice", "category", "sizes", "description", "image"],
+  products: ["title", "price", "oldPrice", "category", "label", "sizes", "description", "image"],
   departments: ["title", "link", "image"],
   content: ["heroTitle", "heroText", "phone", "address", "heroImage"],
 };

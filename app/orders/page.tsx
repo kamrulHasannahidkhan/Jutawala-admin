@@ -9,6 +9,8 @@ type Order = {
 
 export default function Orders() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("All");
 
   useEffect(() => {
     fetch("/api/orders").then((r) => (r.ok ? r.json() : [])).then(setOrders);
@@ -29,7 +31,13 @@ export default function Orders() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Orders</h1>
-      {orders.map((o) => (
+      <div className="flex flex-wrap gap-3">
+        <input className="input max-w-xs" placeholder="Name, phone or order no" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input max-w-40" value={filter} onChange={(e) => setFilter(e.target.value)}>
+          {["All", "Pending", "Confirmed", "Delivered", "Cancelled"].map((s) => <option key={s}>{s}</option>)}
+        </select>
+      </div>
+      {orders.filter((o) => (filter === "All" || o.status === filter) && `${o.name} ${o.phone} ${o.orderNo}`.toLowerCase().includes(q.trim().toLowerCase())).map((o) => (
         <div key={o._id} className="card space-y-2">
           <div className="flex justify-between"><b>{o.orderNo}</b><a href={`/receipt/${o._id}`} className="text-brand underline">Receipt</a></div>
           <p className="text-sm text-brand">Source: {o.source || "Direct"}</p>

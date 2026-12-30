@@ -5,6 +5,7 @@ type Row = Record<string, any>;
 
 export default function Manager({ type, fields }: { type: string; fields: string[] }) {
   const [rows, setRows] = useState<Row[]>([]);
+  const [departments, setDepartments] = useState<Row[]>([]);
   const [form, setForm] = useState<Row>({});
   const [busy, setBusy] = useState(false);
 
@@ -14,6 +15,11 @@ export default function Manager({ type, fields }: { type: string; fields: string
   }, [type]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    if (type !== "products") return;
+    fetch("/api/departments").then((r) => (r.ok ? r.json() : [])).then(setDepartments);
+  }, [type]);
 
   async function upload(key: string, file?: File) {
     if (!file) return;
@@ -47,6 +53,7 @@ export default function Manager({ type, fields }: { type: string; fields: string
   }
 
   const locked = type === "content" && rows.length > 0 && !form._id;
+  const names = [...new Set([...departments.map((d) => d.title), form.category].filter(Boolean))];
 
   return (
     <div className="space-y-6">
@@ -54,14 +61,29 @@ export default function Manager({ type, fields }: { type: string; fields: string
       {!locked && (
         <form onSubmit={save} className="card grid gap-3">
           {fields.map((key) =>
-            key.toLowerCase().includes("image") ? (
+            key === "label" ? (
+              <select key={key} className="input" value={form[key] ?? ""}
+                onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
+                <option value="">No label</option>
+                <option>Exclusive</option>
+                <option>Best Seller</option>
+              </select>
+            ) : key === "category" ? (
+              <select key={key} className="input" value={form[key] ?? ""}
+                onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
+                <option value="">Select department</option>
+                {names.map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            ) : key.toLowerCase().includes("image") ? (
               <label key={key} className="grid gap-1 capitalize">
                 {key}
                 <input type="file" accept="image/*" className="input" onChange={(e) => upload(key, e.target.files?.[0])} />
                 {form[key] && <img src={form[key]} alt="" className="h-24 w-24 rounded object-cover" />}
               </label>
             ) : (
-              <input key={key} className="input" placeholder={key} required={type === "products" && (key === "title" || key === "price")} value={form[key] ?? ""}
+              <input key={key} className="input" value={form[key] ?? ""}
+                placeholder={key === "sizes" ? "Size:stock, e.g. 39:5,40:0" : key}
+                required={type === "products" && (key === "title" || key === "price")}
                 onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
             )
           )}

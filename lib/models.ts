@@ -9,6 +9,7 @@ export const Product = make("Product", {
   oldPrice: Number,
   image: String,
   category: String,
+  label: String,
   sizes: String,
   description: String,
 });
@@ -30,9 +31,10 @@ export const Order = make("Order", {
   district: String,
   thana: String,
   address: String,
-  items: [{ title: String, size: String, price: Number, qty: Number }],
+  items: [{ title: String, size: String, price: Number, qty: Number, productId: String }],
   delivery: Number,
   source: String,
+  customer: String,
   status: { type: String, default: "Pending" },
 });
 

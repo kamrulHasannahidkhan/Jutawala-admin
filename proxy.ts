@@ -4,6 +4,7 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const open =
     req.method === "OPTIONS" ||
+    pathname.startsWith("/api/customer/") ||
     (req.method === "GET" && /^\/api\/(products|departments|content)$/.test(pathname)) ||
     (req.method === "POST" && pathname === "/api/orders");
   if (open) return NextResponse.next();
