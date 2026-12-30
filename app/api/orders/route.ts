@@ -1,5 +1,6 @@
 import { userId } from "@/lib/auth";
 import { Customer } from "@/lib/customer";
+import { limited } from "@/lib/limit";
 import { db } from "@/lib/db";
 import { Counter, Order, Product } from "@/lib/models";
 
@@ -15,6 +16,13 @@ export async function POST(req: Request) {
   const { name, phone, district, thana, address, zone, items, source } = await req.json();
   if (!name || !phone || !district || !thana || !address || !(zone in zones) || !items?.length)
     return fail("Fill all fields");
+  if (
+    [name, district, thana, address].some((v) => typeof v !== "string" || v.length > 200) ||
+    !/^01[3-9]\d{8}$/.test(phone) ||
+    !Array.isArray(items) || items.length > 20 ||
+    items.some((i: any) => !i || typeof i.id !== "string" || i.qty > 10)
+  ) return fail("Invalid order");
+  if (await limited(req, "order", 10, 60)) return fail("Too many orders, please call us", 429);
 
   await db();
   const list: any[] = [];

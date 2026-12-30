@@ -1,5 +1,6 @@
 import { hash, token, userId, verify } from "@/lib/auth";
 import { Customer } from "@/lib/customer";
+import { limited } from "@/lib/limit";
 import { db } from "@/lib/db";
 import { Order, Product } from "@/lib/models";
 
@@ -19,6 +20,12 @@ export async function POST(req: Request, { params }: Ctx) {
   const { action } = await params;
   const body = await req.json();
   await db();
+
+  if (action === "signup" && (await limited(req, "signup", 10, 60)))
+    return fail("Too many attempts, try later", 429);
+  if (action === "login" && ((await limited(req, "login", 20, 15)) ||
+    (await limited(req, "login-account", 10, 15, text(body.login).toLowerCase()))))
+    return fail("Too many attempts, try again in 15 minutes", 429);
 
   if (action === "signup") {
     const name = text(body.name), phone = text(body.phone), email = text(body.email).toLowerCase();
