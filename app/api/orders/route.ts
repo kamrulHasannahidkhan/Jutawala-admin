@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     if (!p || !Number.isInteger(i.qty) || i.qty < 1) return fail("Invalid item");
 
     if (p.sizes) {
-      const entry = stock.get(i.id) || {
+      const entry: { old: string; rows: string[][] } = stock.get(i.id) || {
         old: p.sizes,
         rows: p.sizes.split(",").map((s: string) => s.split(":").map((x) => x.trim())),
       };
